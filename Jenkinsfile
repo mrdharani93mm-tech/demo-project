@@ -2,9 +2,9 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = "dharani182/jappan"
+        DOCKER_IMAGE = "zxcvbnm56/demo-project"
         DOCKER_TAG = "${BUILD_NUMBER}"
-        DEPLOY_SERVER = "13.205.4.125"
+        DEPLOY_SERVER = "13.201.131.138"
     }
 
     stages {
@@ -12,7 +12,8 @@ pipeline {
         stage('Clone Code') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/12er56/website.git'
+                    credentialsId: 'git-for-jk',
+                    url: 'https://github.com/mrdharani93mm-tech/demo-project.git'
             }
         }
 
@@ -48,13 +49,13 @@ pipeline {
 
         stage('Deploy to VM') {
             steps {
-                sshagent(['vm']) {
+                sshagent(['vm-ssh-key']) {
                     sh """
                     ssh -o StrictHostKeyChecking=no ec2-user@${DEPLOY_SERVER} '
                         sudo docker pull ${DOCKER_IMAGE}:${DOCKER_TAG}
                         sudo docker stop novaloc93 || true
                         sudo docker rm novaloc93 || true
-                        sudo docker run -d -p 80:80 --name novaloc93 ${DOCKER_IMAGE}:${DOCKER_TAG}
+                        sudo docker run -d -p 9090:9090 --name novaloc93 ${DOCKER_IMAGE}:${DOCKER_TAG}
                     '
                     """
                 }
